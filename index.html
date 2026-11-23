@@ -532,14 +532,20 @@
                         </button>
                     </div>
 
-                    <!-- Right: Timer & Finish Subtest -->
-                    <div class="flex items-center gap-2.5">
-                        <div id="exam-timer-box" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-soft-bg dark:bg-night-bg border border-soft-border dark:border-night-border font-mono font-bold text-sm sm:text-base text-soft-charcoal dark:text-night-text">
-                            <i class="fa-regular fa-clock text-soft-sage dark:text-night-sage"></i>
+                    <!-- Right: Timer, Pause & Finish Subtest -->
+                    <div class="flex items-center gap-2 sm:gap-2.5">
+                        <div id="exam-timer-box" class="flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-xl bg-soft-bg dark:bg-night-bg border border-soft-border dark:border-night-border font-mono font-bold text-sm sm:text-base text-soft-charcoal dark:text-night-text transition-all">
+                            <i id="exam-timer-icon" class="fa-regular fa-clock text-soft-sage dark:text-night-sage"></i>
                             <span id="exam-timer-display">20:00</span>
                         </div>
 
-                        <button onclick="app.toggleMobileNavDrawer()" class="lg:hidden px-3 py-2 rounded-xl bg-soft-surface dark:bg-night-surface border border-soft-border dark:border-night-border text-soft-charcoal dark:text-night-text text-sm font-semibold">
+                        <!-- Tombol Jeda / Lanjutkan Waktu Pengerjaan -->
+                        <button id="btn-pause-exam" onclick="app.togglePauseExam()" class="px-3 py-1.5 sm:py-2 rounded-xl bg-soft-surface dark:bg-night-surface border border-soft-border dark:border-night-border hover:border-amber-400 dark:hover:border-amber-500 text-soft-charcoal dark:text-night-text text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 shadow-sm" title="Jeda Waktu Belajar (Bisa dilanjutkan kapan saja)">
+                            <i id="btn-pause-icon" class="fa-solid fa-pause text-amber-600 dark:text-amber-400"></i>
+                            <span id="btn-pause-label" class="hidden sm:inline">Jeda</span>
+                        </button>
+
+                        <button onclick="app.toggleMobileNavDrawer()" class="lg:hidden px-3 py-2 rounded-xl bg-soft-surface dark:bg-night-surface border border-soft-border dark:border-night-border text-soft-charcoal dark:text-night-text text-sm font-semibold" title="Buka Daftar Nomor Soal">
                             <i class="fa-solid fa-table-cells"></i>
                         </button>
 
@@ -1575,6 +1581,36 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL: EXAM PAUSED (WAKTU DIJEDA) ==================== -->
+    <div id="modal-exam-paused" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-soft-surface dark:bg-night-surface rounded-3xl border border-amber-300/80 dark:border-amber-700/60 max-w-md w-full p-6 sm:p-7 soft-shadow space-y-5 text-center animate-fade">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-white mx-auto flex items-center justify-center text-2xl shadow-md">
+                <i class="fa-solid fa-pause"></i>
+            </div>
+            <div class="space-y-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-soft-amberLight dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-xs font-extrabold uppercase tracking-wider">
+                    <i class="fa-solid fa-mug-hot"></i> Mode Jeda Istirahat / Bekerja
+                </span>
+                <h3 class="text-xl font-extrabold text-soft-charcoal dark:text-night-text">Sesi Ujian Dijeda Sementara</h3>
+                <p class="text-xs sm:text-sm text-soft-slate dark:text-night-subtext leading-relaxed">
+                    Waktu ujian sedang berhenti. Kamu bisa melanjutkan pekerjaan atau istirahat sejenak tanpa takut waktu subtes berkurang.
+                </p>
+            </div>
+
+            <!-- Box Status Waktu Tersimpan -->
+            <div class="p-3.5 rounded-2xl bg-soft-bg dark:bg-night-bg border border-soft-border dark:border-night-border text-center">
+                <div class="text-[11px] font-semibold text-soft-slate dark:text-night-subtext uppercase tracking-wider">Sisa Waktu Subtes Saat Ini</div>
+                <div id="modal-pause-time-display" class="font-mono font-bold text-2xl text-amber-600 dark:text-amber-400 mt-1">--:--</div>
+            </div>
+
+            <div class="flex flex-col gap-2 pt-1">
+                <button onclick="app.resumeExam()" class="w-full py-3 rounded-2xl bg-soft-sage hover:bg-soft-sageHover text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-play"></i> Lanjutkan Mengerjakan Soal
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== MODAL: EXAM PAYWALL PROMPT (SOAL #4+ LOCKED) ==================== -->
     <div id="modal-exam-paywall" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-soft-surface dark:bg-night-surface rounded-3xl border border-amber-300/80 dark:border-amber-700/60 max-w-md w-full p-6 sm:p-7 soft-shadow space-y-5 text-center animate-fade">
@@ -2241,6 +2277,7 @@
                 optionMappings: {}, // { questionId: [ { displayLetter: 'A', origKey: 'C', text: '...' }, ... ] }
                 timerSeconds: 0,
                 timerInterval: null,
+                isPaused: false,
                 transitionInterval: null,
                 strictTimer: true,
                 shuffleQuestions: true,
@@ -2413,6 +2450,10 @@
                     this.pushBackGuardState();
 
                     // 1. Jika ada modal terbuka, tutup modal terlebih dahulu
+                    if (this.isModalOpen('modal-exam-paused')) {
+                        this.resumeExam();
+                        return;
+                    }
                     if (this.isModalOpen('modal-confirm')) {
                         this.closeConfirmModal();
                         return;
@@ -3711,6 +3752,7 @@
                 this.session.optionMappings = {};
                 this.session.allSessionQuestionsBySubtest = {};
                 this.session.startTime = Date.now();
+                this.session.isPaused = false;
 
                 // Generate shuffled questions for all queued subtests upfront
                 subtestQueue.forEach(subId => {
@@ -3759,21 +3801,97 @@
 
                 // Start Subtest Countdown Timer
                 this.session.timerSeconds = (Number(subObj.minutes) || 15) * 60;
+                this.session.isPaused = false;
+                this.updatePauseButtonUI();
                 this.updateTimerUI();
+                this.startTimerTicker(subObj);
+
+                this.renderCurrentExamQuestion();
+                this.renderExamNavigatorGrid();
+            },
+
+            startTimerTicker(subObj) {
+                if (this.session.timerInterval) {
+                    clearInterval(this.session.timerInterval);
+                    this.session.timerInterval = null;
+                }
+                const currentSubObj = subObj || this.subtests.find(s => s.id === this.session.subtestQueue[this.session.currentSubtestIdx]) || { shortName: 'Subtes' };
+
                 this.session.timerInterval = setInterval(() => {
+                    if (this.session.isPaused) return;
                     this.session.timerSeconds--;
                     this.updateTimerUI();
                     if (this.session.timerSeconds <= 0) {
                         this.stopAllTimers();
                         if (this.session.strictTimer) {
-                            this.showToast(`Waktu ${subObj.shortName} habis! Berpindah otomatis...`, 'warning');
+                            this.showToast(`Waktu ${currentSubObj.shortName} habis! Berpindah otomatis...`, 'warning');
                             this.advanceOrFinishExam();
                         }
                     }
                 }, 1000);
+            },
 
-                this.renderCurrentExamQuestion();
-                this.renderExamNavigatorGrid();
+            togglePauseExam() {
+                if (!this.session.active || this.currentView !== 'exam') return;
+                if (this.session.isPaused) {
+                    this.resumeExam();
+                } else {
+                    this.pauseExam();
+                }
+            },
+
+            pauseExam() {
+                if (!this.session.active || this.session.isPaused) return;
+                this.session.isPaused = true;
+                this.stopAllTimers();
+                this.updatePauseButtonUI();
+                this.updateTimerUI();
+
+                // Tampilkan info waktu tersisa di modal jeda
+                const sec = Math.max(0, this.session.timerSeconds);
+                const m = Math.floor(sec / 60);
+                const s = sec % 60;
+                const timeStr = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                const modalTimeDisplay = document.getElementById('modal-pause-time-display');
+                if (modalTimeDisplay) modalTimeDisplay.textContent = timeStr;
+
+                const pauseModal = document.getElementById('modal-exam-paused');
+                if (pauseModal) {
+                    pauseModal.classList.remove('hidden');
+                    this.pushBackGuardState(this.currentView);
+                }
+                this.showToast('Ujian dijeda sementara. Waktu berhenti.', 'info');
+            },
+
+            resumeExam() {
+                if (!this.session.active) return;
+                this.session.isPaused = false;
+                const pauseModal = document.getElementById('modal-exam-paused');
+                if (pauseModal) pauseModal.classList.add('hidden');
+
+                this.updatePauseButtonUI();
+                this.updateTimerUI();
+                this.startTimerTicker();
+                this.showToast('Sesi ujian dilanjutkan. Semangat belajarnya!', 'success');
+            },
+
+            updatePauseButtonUI() {
+                const btn = document.getElementById('btn-pause-exam');
+                const icon = document.getElementById('btn-pause-icon');
+                const label = document.getElementById('btn-pause-label');
+                if (!btn || !icon || !label) return;
+
+                if (this.session.isPaused) {
+                    btn.className = 'px-3 py-1.5 sm:py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 shadow-md animate-pulse';
+                    icon.className = 'fa-solid fa-play text-white';
+                    label.textContent = 'Lanjutkan';
+                    btn.title = 'Lanjutkan Pengerjaan Soal';
+                } else {
+                    btn.className = 'px-3 py-1.5 sm:py-2 rounded-xl bg-soft-surface dark:bg-night-surface border border-soft-border dark:border-night-border hover:border-amber-400 dark:hover:border-amber-500 text-soft-charcoal dark:text-night-text text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 shadow-sm';
+                    icon.className = 'fa-solid fa-pause text-amber-600 dark:text-amber-400';
+                    label.textContent = 'Jeda';
+                    btn.title = 'Jeda Waktu Belajar (Bisa dilanjutkan kapan saja)';
+                }
             },
 
             updateTimerUI() {
@@ -3785,6 +3903,12 @@
                 const m = Math.floor(sec / 60);
                 const s = sec % 60;
                 display.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+                // Visual indicator saat jeda aktif
+                if (this.session.isPaused) {
+                    box.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-950/60 border border-amber-400 dark:border-amber-600 text-amber-900 dark:text-amber-200 font-mono font-bold text-sm sm:text-base';
+                    return;
+                }
 
                 // Soft Learn visual warning states
                 if (sec <= 60) {
@@ -4020,6 +4144,14 @@
                     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
 
                     const key = e.key.toUpperCase();
+                    if (key === 'P' && (e.ctrlKey || e.altKey)) {
+                        e.preventDefault();
+                        this.togglePauseExam();
+                        return;
+                    }
+
+                    if (this.session.isPaused) return;
+
                     const q = this.session.activeQuestions[this.session.currentQuestionIdx];
                     if (!q) return;
 
