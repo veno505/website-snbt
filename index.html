@@ -356,16 +356,11 @@
                 </button>
             </div>
 
-            <!-- Navigation Links (Centered 2nd row on mobile, Center inline on desktop) -->
-            <nav class="order-3 md:order-2 w-full md:w-auto flex items-center justify-center gap-1.5 pt-2 md:pt-0 border-t md:border-t-0 border-soft-border/80 dark:border-night-border/80 overflow-x-auto">
+            <!-- Navigation Links (Tampil ringkas: Dashboard, Riwayat, Profil + Tombol Hamburger untuk fitur lainnya) -->
+            <nav class="order-3 md:order-2 w-full md:w-auto flex items-center justify-center gap-1.5 pt-2 md:pt-0 border-t md:border-t-0 border-soft-border/80 dark:border-night-border/80 relative">
                 <button onclick="app.navigate('dashboard')" id="nav-btn-dashboard" class="flex-1 md:flex-initial justify-center px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-soft-sage text-white whitespace-nowrap">
                     <i class="fa-solid fa-house-laptop"></i>
                     <span>Dashboard</span>
-                </button>
-                <button onclick="app.navigate('builder')" id="nav-btn-builder" class="hidden flex-1 md:flex-initial justify-center px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all items-center gap-1.5 text-soft-charcoal dark:text-night-text hover:bg-soft-muted dark:hover:bg-night-muted whitespace-nowrap">
-                    <i class="fa-solid fa-database"></i>
-                    <span>Bank Soal</span>
-                    <span id="header-question-badge" class="px-1.5 py-0.5 text-[10px] rounded-md bg-soft-sageLight dark:bg-night-sageLight text-soft-sage dark:text-night-sage font-bold">130</span>
                 </button>
                 <button onclick="app.navigate('history')" id="nav-btn-history" class="flex-1 md:flex-initial justify-center px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-soft-charcoal dark:text-night-text hover:bg-soft-muted dark:hover:bg-night-muted whitespace-nowrap">
                     <i class="fa-solid fa-chart-line"></i>
@@ -375,11 +370,63 @@
                     <i class="fa-solid fa-user-graduate"></i>
                     <span>Profil</span>
                 </button>
-                <button onclick="app.navigate('admin')" id="nav-btn-admin" class="hidden flex-1 md:flex-initial justify-center px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all items-center gap-1.5 text-soft-charcoal dark:text-night-text hover:bg-soft-muted dark:hover:bg-night-muted whitespace-nowrap">
-                    <i class="fa-solid fa-user-shield text-soft-amber"></i>
-                    <span>Admin</span>
-                    <span id="header-admin-pending-badge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-soft-amber text-white font-extrabold">0</span>
-                </button>
+
+                <!-- Tombol Hamburger untuk Fitur Tambahan (CAT CPNS, Bank Soal, Admin, dll.) -->
+                <div class="relative shrink-0" id="header-hamburger-wrap">
+                    <button type="button" onclick="app.toggleHamburgerMenu(event)" id="btn-hamburger-menu" aria-expanded="false" aria-controls="header-hamburger-menu" class="relative px-3 py-2 rounded-xl border border-soft-border dark:border-night-border bg-soft-bg dark:bg-night-bg hover:bg-soft-muted dark:hover:bg-night-muted text-soft-charcoal dark:text-night-text text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap" title="Menu Fitur Lainnya">
+                        <i id="hamburger-menu-icon" class="fa-solid fa-bars text-sm"></i>
+                        <span class="hidden sm:inline">Menu</span>
+                        <span id="hamburger-pending-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-soft-amber ring-2 ring-soft-surface dark:ring-night-surface"></span>
+                    </button>
+
+                    <!-- Dropdown Panel Hamburger -->
+                    <div id="header-hamburger-menu" class="hidden absolute right-0 mt-2 w-64 sm:w-72 rounded-2xl bg-soft-surface dark:bg-night-surface border border-soft-border dark:border-night-border shadow-2xl p-2 z-50 animate-fade space-y-1">
+                        <div class="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-soft-slate dark:text-night-subtext">
+                            Fitur &amp; Navigasi Lainnya
+                        </div>
+
+                        <!-- Akses Halaman Khusus CAT SKD CPNS -->
+                        <button type="button" onclick="app.closeHamburgerMenu(); app.openCpnsPage();" class="w-full px-3 py-2.5 rounded-xl bg-cpns-blueLight/70 dark:bg-cpns-darkMuted hover:bg-cpns-blue hover:text-white text-cpns-navy dark:text-cpns-gold border border-cpns-blue/20 text-xs sm:text-sm font-extrabold transition-all flex items-center justify-between gap-2 group">
+                            <span class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-landmark text-cpns-blue dark:text-cpns-gold group-hover:text-cpns-gold w-4 text-center"></i>
+                                <span>CAT SKD CPNS</span>
+                            </span>
+                            <span class="px-2 py-0.5 rounded-md bg-cpns-gold text-cpns-navy text-[10px] font-black">200 Soal</span>
+                        </button>
+
+                        <!-- Bank Soal (Khusus Admin / Owner) -->
+                        <button type="button" onclick="app.closeHamburgerMenu(); app.navigate('builder');" id="nav-btn-builder" class="hidden w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all items-center justify-between gap-2 text-soft-charcoal dark:text-night-text hover:bg-soft-muted dark:hover:bg-night-muted">
+                            <span class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-database text-soft-sage dark:text-night-sage w-4 text-center"></i>
+                                <span>Bank Soal SNBT</span>
+                            </span>
+                            <span id="header-question-badge" class="px-2 py-0.5 text-[10px] rounded-md bg-soft-sageLight dark:bg-night-sageLight text-soft-sage dark:text-night-sage font-bold">130</span>
+                        </button>
+
+                        <!-- Panel Admin (Khusus Admin / Owner) -->
+                        <button type="button" onclick="app.closeHamburgerMenu(); app.navigate('admin');" id="nav-btn-admin" class="hidden w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all items-center justify-between gap-2 text-soft-charcoal dark:text-night-text hover:bg-soft-muted dark:hover:bg-night-muted">
+                            <span class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-user-shield text-soft-amber w-4 text-center"></i>
+                                <span>Panel Admin</span>
+                            </span>
+                            <span id="header-admin-pending-badge" class="hidden px-2 py-0.5 text-[10px] rounded-full bg-soft-amber text-white font-extrabold">0</span>
+                        </button>
+
+                        <div class="my-1 border-t border-soft-border dark:border-night-border"></div>
+
+                        <!-- Kritik & Saran -->
+                        <button type="button" onclick="app.closeHamburgerMenu(); app.openFeedbackModal();" class="w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2.5 text-soft-charcoal dark:text-night-text hover:bg-soft-muted dark:hover:bg-night-muted">
+                            <i class="fa-solid fa-comment-dots text-soft-sage dark:text-night-sage w-4 text-center"></i>
+                            <span>Kritik &amp; Saran</span>
+                        </button>
+
+                        <!-- Ganti Tema -->
+                        <button type="button" onclick="app.toggleTheme();" class="w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2.5 text-soft-charcoal dark:text-night-text hover:bg-soft-muted dark:hover:bg-night-muted">
+                            <i class="fa-solid fa-circle-half-stroke text-soft-amber w-4 text-center"></i>
+                            <span>Mode Siang / Malam</span>
+                        </button>
+                    </div>
+                </div>
             </nav>
         </div>
     </header>
@@ -2364,6 +2411,7 @@
                 this.renderHistoryView();
                 this.setupKeyboardShortcuts();
                 this.setupBackNavigationHandler();
+                this.setupHamburgerListeners();
                 this.setupAuthListeners();
             },
 
@@ -3334,6 +3382,42 @@
                 window.location.href = './cpns.html';
             },
 
+            // ---------------- HAMBURGER MENU (FITUR TAMBAHAN HEADER) ----------------
+            setupHamburgerListeners() {
+                document.addEventListener('click', (e) => {
+                    const wrap = document.getElementById('header-hamburger-wrap');
+                    const menu = document.getElementById('header-hamburger-menu');
+                    if (!wrap || !menu || menu.classList.contains('hidden')) return;
+                    if (!wrap.contains(e.target)) {
+                        this.closeHamburgerMenu();
+                    }
+                });
+                window.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') this.closeHamburgerMenu();
+                });
+            },
+
+            toggleHamburgerMenu(event) {
+                if (event) event.stopPropagation();
+                const menu = document.getElementById('header-hamburger-menu');
+                const btn = document.getElementById('btn-hamburger-menu');
+                const icon = document.getElementById('hamburger-menu-icon');
+                if (!menu) return;
+                const willOpen = menu.classList.contains('hidden');
+                menu.classList.toggle('hidden', !willOpen);
+                if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+                if (icon) icon.className = willOpen ? 'fa-solid fa-xmark text-sm' : 'fa-solid fa-bars text-sm';
+            },
+
+            closeHamburgerMenu() {
+                const menu = document.getElementById('header-hamburger-menu');
+                const btn = document.getElementById('btn-hamburger-menu');
+                const icon = document.getElementById('hamburger-menu-icon');
+                if (menu) menu.classList.add('hidden');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+                if (icon) icon.className = 'fa-solid fa-bars text-sm';
+            },
+
             // ---------------- NAVIGATION & THEME ----------------
             navigate(view) {
                 if ((view === 'builder' || view === 'admin') && !this.isAdmin()) {
@@ -3394,17 +3478,39 @@
                     floatBtn.classList.toggle('hidden', view === 'exam' || view === 'transition');
                 }
 
-                // Update nav active states
-                ['dashboard', 'builder', 'history', 'profile', 'admin'].forEach(nav => {
+                this.closeHamburgerMenu();
+
+                // Update nav active states (3 menu utama di bar atas)
+                ['dashboard', 'history', 'profile'].forEach(nav => {
                     const btn = document.getElementById(`nav-btn-${nav}`);
                     if (!btn) return;
-                    const isHidden = !this.isAdmin() && (nav === 'builder' || nav === 'admin');
                     if (nav === view) {
-                        btn.className = `${isHidden ? 'hidden ' : 'flex '}flex-1 md:flex-initial justify-center px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all items-center gap-1.5 bg-soft-sage text-white whitespace-nowrap`;
+                        btn.className = 'flex flex-1 md:flex-initial justify-center px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all items-center gap-1.5 bg-soft-sage text-white whitespace-nowrap';
                     } else {
-                        btn.className = `${isHidden ? 'hidden ' : 'flex '}flex-1 md:flex-initial justify-center px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all items-center gap-1.5 text-soft-charcoal dark:text-night-text hover:bg-soft-muted dark:hover:bg-night-muted whitespace-nowrap`;
+                        btn.className = 'flex flex-1 md:flex-initial justify-center px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all items-center gap-1.5 text-soft-charcoal dark:text-night-text hover:bg-soft-muted dark:hover:bg-night-muted whitespace-nowrap';
                     }
                 });
+
+                // Update active states item di dalam Hamburger Menu (Bank Soal & Panel Admin)
+                ['builder', 'admin'].forEach(nav => {
+                    const btn = document.getElementById(`nav-btn-${nav}`);
+                    if (!btn) return;
+                    const isHidden = !this.isAdmin();
+                    if (nav === view) {
+                        btn.className = `${isHidden ? 'hidden ' : 'flex '}w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all items-center justify-between gap-2 bg-soft-sage text-white`;
+                    } else {
+                        btn.className = `${isHidden ? 'hidden ' : 'flex '}w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all items-center justify-between gap-2 text-soft-charcoal dark:text-night-text hover:bg-soft-muted dark:hover:bg-night-muted`;
+                    }
+                });
+
+                // Sorot tombol Hamburger jika sedang berada di halaman di dalam menu Hamburger
+                const hamBtn = document.getElementById('btn-hamburger-menu');
+                if (hamBtn) {
+                    const inSubMenu = view === 'builder' || view === 'admin';
+                    hamBtn.className = inSubMenu
+                        ? 'relative px-3 py-2 rounded-xl border border-soft-sage bg-soft-sage text-white text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm'
+                        : 'relative px-3 py-2 rounded-xl border border-soft-border dark:border-night-border bg-soft-bg dark:bg-night-bg hover:bg-soft-muted dark:hover:bg-night-muted text-soft-charcoal dark:text-night-text text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap';
+                }
 
                 if (view === 'dashboard') this.renderDashboard();
                 if (view === 'builder') {
@@ -3469,8 +3575,9 @@
                 if (builderBtn) builderBtn.classList.toggle('hidden', !isAdmin);
                 if (adminBtn) adminBtn.classList.toggle('hidden', !isAdmin);
 
-                // Pending badge count for Admin
+                // Pending badge count for Admin (di dalam Hamburger + titik indikator di tombol Hamburger)
                 const pendingBadge = document.getElementById('header-admin-pending-badge');
+                const hamPendingDot = document.getElementById('hamburger-pending-dot');
                 if (pendingBadge) {
                     const now = Date.now();
                     const pendingCount = Object.values(this.usersIndex || {}).filter(u =>
@@ -3478,6 +3585,9 @@
                     ).length;
                     pendingBadge.textContent = pendingCount;
                     pendingBadge.classList.toggle('hidden', !isAdmin || pendingCount === 0);
+                    if (hamPendingDot) {
+                        hamPendingDot.classList.toggle('hidden', !isAdmin || pendingCount === 0);
+                    }
                 }
 
                 // Header Plan Button
