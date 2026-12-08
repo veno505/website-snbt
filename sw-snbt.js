@@ -1,4 +1,4 @@
-const CACHE_NAME = "edusoft-snbt-v1";
+const CACHE_NAME = "edusoft-snbt-v2";
 const PRECACHE_URLS = [
   "/",
   "/manifest-snbt.json",

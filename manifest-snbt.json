@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "SNBT EDU — CBT Simulator",
-  "short_name": "SNBT EDU",
-  "description": "Simulator CBT UTBK-SNBT & Bank Soal dengan sinkronisasi Cloud Firebase.",
+  "name": "SNBT & CPNS — Simulator CBT & CAT SKD",
+  "short_name": "SNBT & CPNS",
+  "description": "Simulator CBT UTBK-SNBT & CAT SKD CPNS 2026 lengkap dengan Bank Soal HOTS dan sinkronisasi Cloud Firebase.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
